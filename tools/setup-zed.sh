@@ -38,8 +38,8 @@ if [ -d "$TARGET/.git" ]; then
     echo "zed checkout already at $ZED_PIN: $TARGET"
     exit 0
   fi
-  echo "existing checkout at $TARGET is not pinned ($current), reusing it anyway"
-  exit 0
+  echo "ERROR: existing checkout at $TARGET is not pinned ($current); use a fresh target directory" >&2
+  exit 1
 fi
 
 echo "fetching zed @ $ZED_PIN into $TARGET"
