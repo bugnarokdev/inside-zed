@@ -25,7 +25,7 @@
 </div>
 <div class="panel">
 <h3>Latency, measured on real code.</h3>
-<p>A harness linked against the pinned source shows edit cost staying near-constant as documents grow 200x, and a rope chunk size of exactly 128 bytes explaining why.</p>
+<p>On the original measured workloads, fresh-buffer insertion latency grew much less than document size. The observed Rope chunk maximum was 128 bytes; this capacity alone does not establish the cause of the timing trend.</p>
 <p class="acts"><a href="./measurements.html">See the measurements</a></p>
 </div>
 </div>
