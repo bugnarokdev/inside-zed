@@ -86,10 +86,12 @@ fn test_adversarial_deferred_operation_applies_after_dependency() {
     let second = sender.edit([(2..2, "Y")]);
 
     receiver.apply_ops([second]);
-    assert!(receiver.has_deferred_ops());
+    assert_eq!(receiver.deferred_ops_len(), 1);
+    assert_eq!(receiver.snapshot().text(), "ab");
+    receiver.check_invariants();
 
     receiver.apply_ops([first]);
-    assert!(!receiver.has_deferred_ops());
+    assert_eq!(receiver.deferred_ops_len(), 0);
     assert_eq!(receiver.snapshot().text(), "aXYb");
     receiver.check_invariants();
 }

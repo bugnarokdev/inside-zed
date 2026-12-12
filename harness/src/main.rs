@@ -1,9 +1,9 @@
-// Benchmark harness against the real zed crates, pinned at
-// zed-industries/zed @ 2664a0aa1eae5dabf8f8273c03f88d53061ca7dc
+// Benchmark harness against the real Zed crates. The default revision is
+// historical; paired builds embed the actual verified upstream commit.
 //
 // Every number printed here comes from executing the actual zed code in this
 // process. Nothing is estimated or copied from documentation.
-use std::time::Instant;
+use std::{io::Write, time::Instant};
 
 use clock::ReplicaId;
 use text::{Buffer, BufferId};
@@ -25,6 +25,25 @@ fn median(mut v: Vec<f64>) -> f64 {
     v[v.len() / 2]
 }
 
+// Optional raw samples, written only after each measured group has finished.
+// Ordinary historical runs retain the existing human-readable output.
+fn record_samples(metric: &str, lines: usize, unit: &str, samples: &[f64]) {
+    let Some(path) = std::env::var_os("INSIDE_ZED_RAW_SAMPLES") else {
+        return;
+    };
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .expect("open raw benchmark evidence");
+    let mut writer = std::io::BufWriter::new(file);
+    for (index, sample) in samples.iter().enumerate() {
+        writeln!(writer, "{metric},{lines},{index},{unit},{sample:.9}")
+            .expect("write raw benchmark evidence");
+    }
+    writer.flush().expect("flush raw benchmark evidence");
+}
+
 /// A. Does single-insert latency grow with document size?
 fn bench_insert_scaling() {
     println!("== A. edit() at offset 0 vs document size (25 reps, fresh buffer) ==");
@@ -39,6 +58,7 @@ fn bench_insert_scaling() {
             b.edit([(0..0, "x")]);
             s.push(t.elapsed().as_secs_f64() * 1e6);
         }
+        record_samples("fresh_insert", lines, "us", &s);
         let med = median(s.clone());
         let min = s.iter().cloned().fold(f64::INFINITY, f64::min);
         println!("{:>8}  {:>12.2}  {:>12.2}  {:>14.3}", lines, med, min, med * 1000.0 / mb);
@@ -59,6 +79,7 @@ fn bench_insert_pure() {
             b.edit([(0..0, format!("{i}"))]);
             s.push(t.elapsed().as_secs_f64() * 1e6);
         }
+        record_samples("prebuilt_insert", lines, "us", &s);
         let med = median(s);
         println!("{:>8}  {:>12.3}  {:>16.4}", lines, med, med * 1000.0 / doc.len() as f64);
     }
@@ -77,6 +98,7 @@ fn bench_typing() {
         b.edit([(end..end, if i % 10 == 0 { "\n" } else { "a" })]);
         s.push(t.elapsed().as_secs_f64() * 1e6);
     }
+    record_samples("append_typing", 100_000, "us", &s);
     let total: f64 = s.iter().sum();
     println!("  total   : {:.2} ms", total / 1000.0);
     println!("  median  : {:.2} us/edit", median(s.clone()));
@@ -101,6 +123,7 @@ fn bench_offset_to_point() {
         s.push(t.elapsed().as_secs_f64() * 1e9);
         acc = acc.wrapping_add(p.row as usize);
     }
+    record_samples("offset_to_point", 100_000, "ns", &s);
     let mut sorted = s.clone();
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
     println!("  median  : {:.0} ns/lookup", median(s));
@@ -168,12 +191,16 @@ fn bench_rope_slices() {
         std::hint::black_box(sl.len());
         s.push(t.elapsed().as_secs_f64() * 1e9);
     }
+    record_samples("rope_slice_512b", 100_000, "ns", &s);
     println!("  slice 512B: median {:.0} ns", median(s));
 }
 
 fn main() {
     println!("zed text engine harness");
-    println!("source: crates persistently checked out at 2664a0aa1e");
+    println!(
+        "source: {}",
+        option_env!("INSIDE_ZED_UPSTREAM_REVISION").unwrap_or("2664a0aa1eae5dabf8f8273c03f88d53061ca7dc (default; verify checkout)")
+    );
     println!();
     bench_insert_scaling();
     bench_insert_pure();

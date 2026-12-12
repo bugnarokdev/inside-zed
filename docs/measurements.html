@@ -89,6 +89,50 @@ Zed @ <code>2664a0aa</code><br>
 <p class="lede">Every number on this page came out of a binary linked against the pinned Zed source. The harness lives in <code>harness/</code> in this repository.</p>
 </div>
 <div class="article">
+<h2 id="second-edition">Second Edition / December 2026</h2>
+<p>Two revisions. One experimental protocol. This longitudinal study adds evidence to the historical November campaign, which remains below.</p>
+<div class="panels"><div class="panel"><h3>33/33 + 33/33</h3><p>All 33 scenarios pass on each revision.</p></div><div class="panel"><h3>198 800</h3><p>Individual timings, 16 measured processes, 8 alternating pairs.</p></div></div>
+<ul><li><a href="https://github.com/zed-industries/zed/commit/2664a0aa1eae5dabf8f8273c03f88d53061ca7dc">Original revision</a>: <code>2664a0aa1eae5dabf8f8273c03f88d53061ca7dc</code></li><li><a href="https://github.com/zed-industries/zed/commit/53049128656d3c46bf910399794d78b2ae83c10e">Zed v1.32.0 revision</a>: <code>53049128656d3c46bf910399794d78b2ae83c10e</code></li></ul>
+<h3>Source comparison</h3>
+<p>Rope, Clock and Scheduler have identical tracked Git subtrees. SumTree removes instrumentation and changes test logging; no algorithmic edit was identified in the two modified Rust files. The text engine removes two public methods; the deferred-operation queue-length API remains available in both versions. GPUI has changes in texture accounting, atlas removal and window tab groups, not exercised by the headless harness.</p>
+<p>Identical trees do not establish identical transitive dependencies or runtime behaviour. Changed trees do not establish regressions.</p>
+<h3>Functional evidence</h3>
+<table><thead><tr><th>Test family</th><th>Baseline</th><th>Candidate</th></tr></thead><tbody><tr><td>Adversarial tests</td><td>5/5</td><td>5/5</td></tr>
+<tr><td>Clock and concurrency</td><td>8/8</td><td>8/8</td></tr>
+<tr><td>Data structures</td><td>14/14</td><td>14/14</td></tr>
+<tr><td>Permutation case</td><td>1/1</td><td>1/1</td></tr>
+<tr><td>Scheduler and runtime</td><td>5/5</td><td>5/5</td></tr><tr><th>Total</th><th>33/33</th><th>33/33</th></tr></tbody></table>
+<p>Both revisions converge to aCBAb for all six delivery orders. The removed has_deferred_ops API was replaced with exact queue-length assertions available on both versions. The deferred-operation test also checks the receiver text before the dependency arrives.</p>
+<p class="acts"><a href="https://github.com/bugnarokdev/inside-zed/actions/runs/48939794795">Verified test run and artifacts</a></p>
+<h3>Paired measurement protocol</h3>
+<p>Both release binaries were built from the same harness on one Ubuntu x86_64 virtual runner with Rust 1.100.0. After one warmup per revision, eight AB/BA pairs ran sequentially on logical CPU 0 of an Intel Xeon 6975P-C. Each measured process produced 12,425 individual timings.</p>
+<p>The table reports the median of eight process medians and the median of eight within-pair percentage changes. The range is the minimum and maximum of those eight changes. Negative percentages indicate lower latency; individual timings are not independent experimental replicates.</p>
+<div style="overflow-x:auto"><table class="num"><thead><tr><th>Workload</th><th>Lines</th><th>Baseline</th><th>Candidate</th><th>Paired change</th><th>Pair range</th></tr></thead><tbody>
+<tr><td>Fresh-buffer insert</td><td>1 000</td><td>9.33 µs</td><td>9.28 µs</td><td>-0.57%</td><td>-3.26% / +4.20%</td></tr>
+<tr><td>Fresh-buffer insert</td><td>10 000</td><td>16.55 µs</td><td>16.71 µs</td><td>+0.64%</td><td>-3.11% / +3.01%</td></tr>
+<tr><td>Fresh-buffer insert</td><td>50 000</td><td>23.59 µs</td><td>23.52 µs</td><td>-0.40%</td><td>-2.61% / +4.36%</td></tr>
+<tr><td>Fresh-buffer insert</td><td>100 000</td><td>24.96 µs</td><td>25.02 µs</td><td>+1.43%</td><td>-4.10% / +4.30%</td></tr>
+<tr><td>Fresh-buffer insert</td><td>200 000</td><td>33.18 µs</td><td>32.81 µs</td><td>-8.96%</td><td>-29.09% / +17.34%</td></tr>
+<tr><td>Prebuilt-buffer insert</td><td>1 000</td><td>15.17 µs</td><td>15.22 µs</td><td>+0.15%</td><td>-29.84% / +3.50%</td></tr>
+<tr><td>Prebuilt-buffer insert</td><td>50 000</td><td>17.21 µs</td><td>17.07 µs</td><td>+0.18%</td><td>-2.51% / +10.34%</td></tr>
+<tr><td>Prebuilt-buffer insert</td><td>200 000</td><td>18.53 µs</td><td>18.63 µs</td><td>+0.73%</td><td>-1.87% / +1.76%</td></tr>
+<tr><td>Sequential typing</td><td>100 000</td><td>14.68 µs</td><td>14.65 µs</td><td>-0.25%</td><td>-0.90% / +1.39%</td></tr>
+<tr><td>Offset to point</td><td>100 000</td><td>154.50 ns</td><td>154.00 ns</td><td>-0.95%</td><td>-8.88% / +5.23%</td></tr>
+<tr><td>Rope slice, 512 bytes</td><td>100 000</td><td>1356.25 ns</td><td>1375.75 ns</td><td>+1.61%</td><td>-4.39% / +8.15%</td></tr>
+</tbody></table></div>
+<div class="callout analysis"><p>Ten of eleven configurations show an absolute median paired variation below 2%. The 200,000-line fresh-buffer case has a median change of -8.96%, but ranges from -29.09% to +17.34%. These results are compatible with broadly similar latency on these workloads, not proof of equivalence or a general speedup.</p></div>
+<h3>Limits and open questions</h3>
+<p>One virtualized runner and eight pairs cannot establish performance equivalence. Dependencies also changed, so the results cannot be attributed to a single source edit. These headless microbenchmarks do not measure GPUI rendering, GPU memory, complete-editor input latency or remote collaboration. Graphical experiments remain an open investigation.</p>
+<h3>Reproduce the evidence</h3>
+<pre>./tools/paired-benchmarks.sh /path/to/empty/output
+python3 tools/analyze-paired-benchmarks.py paired-benchmarks-1.zip</pre>
+<p>The raw CI archive expires on 12 March 2027. Download and preserve it; the repository retains the per-process medians and the analysis script.</p>
+<ul><li><a href="https://github.com/bugnarokdev/inside-zed/actions/runs/48940374780">Raw benchmark artifact and run</a></li><li><a href="https://github.com/bugnarokdev/inside-zed/blob/main/research/second-edition-benchmarks.md">English research report</a></li><li><a href="https://github.com/bugnarokdev/inside-zed/blob/main/research/second-edition-benchmarks.fr.md">French research report</a></li><li><a href="https://github.com/bugnarokdev/inside-zed/blob/main/research/second-edition-paired-medians.csv">Per-process median CSV</a></li><li><a href="https://github.com/bugnarokdev/inside-zed/blob/main/tools/analyze-paired-benchmarks.py">Analysis script</a></li></ul>
+<h2 id="first-edition">Original edition / November 2026</h2>
+<p>The remainder of this page reports the original measurement campaign at the November revision only. Do not compare its absolute timings directly with the new virtual runner.</p>
+
+
+
 <h2 id="method">1. What was measured, and how</h2>
 <p>The harness is a small binary crate whose only dependencies are <code>path</code> links into a checkout of <code>zed-industries/zed</code> pinned at <code>2664a0aa1eae5dabf8f8273c03f88d53061ca7dc</code>. It does not reimplement anything: it calls <code>Buffer::edit</code>, <code>Buffer::offset_to_point</code>, <code>Buffer::undo</code>, and <code>Rope::chunks</code> on the real types.</p>
 <pre>./tools/setup-zed.sh
@@ -243,6 +287,8 @@ cargo test --release</pre>
 <div class="pager"><a href="./invariants-and-adversarial-testing.html"><span class="dir">Previous</span><span class="title">Engineering audit</span></a><a class="next" href="./runtime.html"><span class="dir">Next</span><span class="title">Runtime</span></a></div>
 </article>
 <aside class="toc"><h4>On this page</h4>
+<a href="#second-edition">Second Edition / December 2026</a>
+<a href="#first-edition">Original edition / November 2026</a>
 <a href="#method">1. What was measured, and how</a>
 <a href="#insert">2. Insert cost versus document size</a>
 <a href="#append">3. Sustained appends</a>

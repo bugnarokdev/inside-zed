@@ -41,8 +41,8 @@ fn test_adversarial_three_same_cursor_insertions_all_orders_converge() {
         for &i in &order {
             observer.apply_ops([ops[i].clone()]);
         }
-        assert!(
-            !observer.has_deferred_ops(),
+        assert_eq!(
+            observer.deferred_ops_len(), 0,
             "deferred ops left after delivering order {order:?}"
         );
         observer.check_invariants();

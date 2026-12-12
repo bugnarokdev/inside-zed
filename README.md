@@ -3,7 +3,7 @@
 **Under the hood of a modern Rust editor.**
 
 <!-- stated-date:start -->
-**Deep technical exploration**, last updated 26 November 2026. Stated for information only; it is not refreshed automatically.
+**Deep technical exploration**, last updated 12 December 2026. Stated for information only; it is not refreshed automatically.
 <!-- stated-date:end -->
 
 An independent, source-based exploration of [Zed](https://github.com/zed-industries/zed): its data structures, text engine, UI runtime, concurrency model, and performance trade-offs.
@@ -15,6 +15,10 @@ An independent, source-based exploration of [Zed](https://github.com/zed-industr
 ---
 
 > **Research, not marketing.** Every claim is classified as a source observation, an engineering interpretation, or an open hypothesis.
+
+## Second edition / December 2026
+
+[Read the second edition](docs/measurements.html#second-edition) comparing the original pinned revision with Zed v1.32.0. Both revisions pass all 33 scenarios (66 successful test executions). Eight paired benchmark runs per revision produced 198,800 individual timings across eleven workload configurations. Ten configurations have absolute median paired latency differences below 2%; the largest difference is noisy and does not establish a speedup. See the [English report](research/second-edition-benchmarks.md), [French report](research/second-edition-benchmarks.fr.md), and [raw CI archive](https://github.com/bugnarokdev/inside-zed/actions/runs/48940374780). The original pages and benchmark evidence remain historical. Graphical GPUI measurements are not included.
 
 ## Explore the engine
 
@@ -63,7 +67,7 @@ cd harness && cargo build --release \
 
 Requires network access to GitHub. Uses Rust 1.100.0, the same toolchain the pinned upstream commit declares in its own `rust-toolchain.toml`: `harness/rust-toolchain.toml` pins it, and all 33 tests build and pass on it with no nightly features required.
 
-Everything is pinned to upstream `2664a0aa1eae5dabf8f8273c03f88d53061ca7dc`. Nothing in the upstream tree is modified: the harness links Zed's crates by path from a git-ignored `vendor/zed` checkout, and `.github/workflows/harness.yml` re-materialises that checkout on every run.
+The original edition and default harness checkout are pinned to upstream `2664a0aa1eae5dabf8f8273c03f88d53061ca7dc`. Nothing in the upstream tree is modified: the harness links Zed's crates by path from a git-ignored `vendor/zed` checkout, and `.github/workflows/harness.yml` re-materialises that checkout on every run.
 
 ## Evidence standard
 

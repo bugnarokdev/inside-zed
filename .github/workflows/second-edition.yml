@@ -1,0 +1,78 @@
+name: second-edition
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "harness/**"
+      - "tools/setup-zed.sh"
+      - ".github/workflows/second-edition.yml"
+      - "research/second-edition-*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: second-edition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            revision: 2664a0aa1eae5dabf8f8273c03f88d53061ca7dc
+          - label: candidate
+            revision: 53049128656d3c46bf910399794d78b2ae83c10e
+    env:
+      ZED_REVISION: ${{ matrix.revision }}
+      RESEARCH_LABEL: ${{ matrix.label }}
+      RUST_BACKTRACE: 1
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record fresh run metadata
+        run: |
+          mkdir -p evidence
+          {
+            echo "research_revision=$(git rev-parse HEAD)"
+            echo "upstream_revision=$ZED_REVISION"
+            echo "label=$RESEARCH_LABEL"
+            uname -a
+            lscpu
+          } > evidence/environment.txt
+      - name: Materialise reviewed upstream revision
+        run: |
+          ./tools/setup-zed.sh "$PWD/vendor/zed" "$ZED_REVISION"
+          test "$(git -C vendor/zed rev-parse HEAD)" = "$ZED_REVISION"
+      - name: Record toolchain
+        working-directory: harness
+        run: |
+          { rustc -Vv; cargo -V; } >> ../evidence/environment.txt
+      - name: Resolve dependencies and run original 33 test scenarios
+        working-directory: harness
+        run: |
+          set -o pipefail
+          if [ "$RESEARCH_LABEL" = baseline ]; then
+            cargo test --release --locked -- --nocapture 2>&1 | tee ../evidence/tests.txt
+          else
+            cargo test --release -- --nocapture 2>&1 | tee ../evidence/tests.txt
+          fi
+      - name: Capture actual resolved dependencies
+        if: always()
+        working-directory: harness
+        run: |
+          cp Cargo.lock ../evidence/Cargo.lock
+          cargo tree --locked > ../evidence/dependencies.txt
+      - name: Upload this run's evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: second-edition-${{ matrix.label }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error

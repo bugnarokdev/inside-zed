@@ -1,0 +1,33 @@
+name: paired-benchmarks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "harness/**"
+      - "tools/setup-zed.sh"
+      - "tools/paired-benchmarks.sh"
+      - ".github/workflows/paired-benchmarks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paired-benchmarks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run both revisions sequentially on a single runner
+        run: ./tools/paired-benchmarks.sh "$RUNNER_TEMP/paired-evidence"
+      - name: Archive raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-benchmarks-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/paired-evidence/
+          if-no-files-found: error

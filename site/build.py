@@ -34,7 +34,7 @@ DOCS = ROOT / "docs"
 # leave one language behind. `--check` verifies the README carries the same
 # value, so the page and the README cannot drift apart. Refresh it when the
 # study is refreshed; nothing breaks if you forget.
-STATED_DATE = "2026-11-26"
+STATED_DATE = "2026-12-12"
 
 
 FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
